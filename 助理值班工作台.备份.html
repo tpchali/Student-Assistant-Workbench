@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学生助理值班工作台 · 北洋园B401</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --ink:#1b2330;
+  --blue:#12386b;
+  --blue-2:#1d4f91;
+  --red:#9d2b24;
+  --paper:#f5f2ea;
+  --card:#ffffff;
+  --line:#ddd5c5;
+  --line-soft:#eae4d7;
+  --muted:#6f757f;
+  --am:#2f6b4f;
+  --pm:#8a5a1e;
+  --shadow:0 2px 10px rgba(24,38,58,.06), 0 12px 32px rgba(24,38,58,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(18,56,107,.07), transparent 60%),
+    var(--paper);
+  color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  background:linear-gradient(135deg,#0e2e57 0%,#12386b 45%,#1a4680 100%);
+  color:#fff;
+  padding:22px clamp(16px,4vw,44px);
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  border-bottom:3px solid var(--red);
+  position:relative;overflow:hidden;
+}
+.topbar::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 9px);
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.seal{
+  width:56px;height:56px;flex:0 0 56px;
+  display:grid;place-items:center;
+  border:1.5px solid rgba(255,255,255,.55);
+  border-radius:6px;
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;letter-spacing:2px;
+  line-height:1.15;text-align:center;
+  background:rgba(157,43,36,.85);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.09);
+}
+.brand h1{
+  margin:0;font-family:"Noto Serif SC",serif;font-weight:700;
+  font-size:clamp(19px,2.4vw,25px);letter-spacing:2px;
+}
+.brand p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.72);letter-spacing:.6px}
+.clock{text-align:right;position:relative;z-index:1}
+.clock .d{font-size:12.5px;color:rgba(255,255,255,.72);letter-spacing:.5px}
+.clock .t{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;letter-spacing:1px}
+
+/* ===== 布局 ===== */
+.wrap{max-width:1180px;margin:0 auto;padding:24px clamp(14px,4vw,44px) 56px}
+.card{
+  background:var(--card);border:1px solid var(--line-soft);border-radius:4px;
+  box-shadow:var(--shadow);padding:20px 22px;margin-bottom:20px;position:relative;
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--blue),rgba(18,56,107,.15));
+}
+.card-label{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:16px;letter-spacing:1.5px;color:var(--blue);
+}
+.card-label::before{content:"";width:4px;height:15px;background:var(--red);display:inline-block}
+.card-label .tail{margin-left:auto;font-family:"Noto Sans SC",sans-serif;font-weight:400;font-size:12px;color:var(--muted);letter-spacing:0}
+
+/* ===== 当前值守 ===== */
+.now-status{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#b3b8c2;display:inline-block}
+.dot.on{background:#2f9e63;box-shadow:0 0 0 3px rgba(47,158,99,.16)}
+.dot.off{background:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.15)}
+.now-title{
+  margin:10px 0 4px;font-family:"Noto Serif SC",serif;font-size:clamp(22px,3.4vw,30px);
+  font-weight:900;letter-spacing:2px;color:var(--ink)
+}
+.now-title span{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:10px;font-family:"Noto Sans SC",sans-serif}
+.now-people{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.person{
+  display:inline-flex;align-items:center;gap:9px;
+  border:1px solid var(--line);border-radius:3px;background:#fdfcf8;
+  padding:8px 12px;cursor:pointer;transition:.18s;user-select:none;
+}
+.person:hover{border-color:var(--blue-2);background:#f6f9fd;transform:translateY(-1px)}
+.person .avatar{flex:0 0 28px;width:28px;height:28px}
+.avatar{
+  display:grid;place-items:center;border-radius:50%;overflow:hidden;
+  flex:0 0 22px;width:22px;height:22px;background:#dfe8f4;
+}
+.avatar.f{background:#f8e7ee}
+.avatar svg{width:100%;height:100%;display:block}
+.person .nm{font-weight:500;font-size:14.5px}
+.person .ph{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.person.big{padding:11px 15px}
+.person.big .avatar{width:34px;height:34px;flex:0 0 34px}
+.person.big .nm{font-size:16px}
+.tag{
+  font-size:10.5px;color:var(--pm);background:rgba(138,90,30,.09);
+  border:1px solid rgba(138,90,30,.22);border-radius:2px;padding:0 4px;line-height:1.55;
+}
+.tag.sub{
+  color:var(--red);background:rgba(157,43,36,.08);border-color:rgba(157,43,36,.3);font-weight:500;
+}
+.grid-table th .th-sub{
+  display:block;font-size:10.5px;font-weight:400;letter-spacing:0;color:var(--muted);
+  font-family:"Noto Sans SC",sans-serif;margin-top:1px;font-variant-numeric:tabular-nums;
+}
+.bar-track{height:5px;background:#efeadd;border-radius:3px;overflow:hidden;margin-top:16px}
+.bar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue-2));transition:width .5s}
+.now-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.swap-alert{
+  margin-top:14px;background:#fdf6ee;border:1px dashed rgba(157,43,36,.35);
+  border-left:3px solid var(--red);padding:9px 12px;font-size:12.5px;color:#7a3a20;border-radius:2px;
+}
+.swap-alert b{color:var(--red)}
+
+/* ===== 值班总览 ===== */
+.grid-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.grid-table th,.grid-table td{border:1px solid var(--line);padding:0;vertical-align:top}
+.grid-table th{
+  background:#f3efe4;font-family:"Noto Serif SC",serif;font-weight:700;letter-spacing:1px;
+  padding:10px 6px;font-size:14px;color:var(--blue);text-align:center;
+}
+.grid-table th.slot-col{width:74px}
+.grid-table td.slot{
+  background:#faf7f0;text-align:center;font-family:"Noto Serif SC",serif;font-weight:700;
+  width:74px;font-size:15px;letter-spacing:2px;
+}
+.grid-table td.slot em{display:block;font-style:normal;font-size:10.5px;letter-spacing:0;color:var(--muted);font-family:"Noto Sans SC",sans-serif;margin-top:2px}
+.grid-table td.slot.am{color:var(--am)}
+.grid-table td.slot.pm{color:var(--pm)}
+.grid-table td.cell{padding:10px 9px;min-height:78px}
+.grid-table td.cell.today{background:#f2f7f4;box-shadow:inset 0 0 0 1px rgba(47,107,79,.35)}
+.grid-table td.cell .people{display:flex;flex-direction:column;gap:6px}
+.row-person{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer;padding:2px 3px;border-radius:2px}
+.row-person:hover{background:rgba(18,56,107,.06)}
+.row-person .avatar{width:22px;height:22px;flex:0 0 22px}
+.today-flag{
+  position:absolute;display:none;
+}
+.grid-wrap{overflow-x:auto}
+.legend{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+.legend i{font-style:normal;color:var(--blue)}
+
+/* ===== 双栏 ===== */
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* 通讯录 */
+.search{
+  width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:3px;background:#fdfcf8;
+  font-family:inherit;font-size:13px;outline:none;margin-bottom:12px;transition:.18s;
+}
+.search:focus{border-color:var(--blue-2);background:#fff;box-shadow:0 0 0 3px rgba(29,79,145,.08)}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+@media (max-width:520px){.dir{grid-template-columns:1fr}}
+.dir-item{
+  display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line-soft);border-radius:3px;
+  background:#fdfcf8;cursor:pointer;transition:.15s;
+}
+.dir-item:hover{background:#f6f9fd;border-color:rgba(29,79,145,.35)}
+.dir-item .nm{font-weight:500;flex:0 0 auto}
+.dir-item .ph{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.3px;margin-left:auto}
+.copy-ic{color:#a9b0ba;font-size:11px;flex:0 0 auto}
+
+/* 调班 */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row.full{grid-template-columns:1fr}
+label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.5px}
+input[type=date],select,textarea{
+  width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:#fdfcf8;
+  font-family:inherit;font-size:13px;outline:none;color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-2);background:#fff}
+textarea{resize:vertical;min-height:38px}
+.btn{
+  border:none;border-radius:3px;padding:9px 18px;font-family:inherit;font-size:13px;cursor:pointer;
+  background:var(--blue);color:#fff;letter-spacing:1px;transition:.18s;
+}
+.btn:hover{background:var(--blue-2)}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid rgba(18,56,107,.35)}
+.btn.ghost:hover{background:rgba(18,56,107,.06)}
+.btn.small{padding:5px 11px;font-size:12px;letter-spacing:.5px}
+.form-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.swap-list{margin-top:16px;border-top:1px solid var(--line-soft);padding-top:12px}
+.swap-list h4{margin:0 0 8px;font-family:"Noto Serif SC",serif;font-size:13.5px;letter-spacing:1px;color:var(--blue);font-weight:700}
+.swap-item{
+  display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:12.8px;
+}
+.swap-item:last-child{border-bottom:none}
+.swap-date{flex:0 0 96px;color:var(--blue);font-variant-numeric:tabular-nums;font-weight:500}
+.swap-body{flex:1;line-height:1.65}
+.swap-body .arrow{color:var(--red);margin:0 4px}
+.swap-body .nt{display:block;color:var(--muted);font-size:11.5px}
+.del{cursor:pointer;color:#b3b8c2;font-size:12px;border:none;background:none;padding:0 2px;line-height:1.4}
+.del:hover{color:var(--red)}
+.empty{color:#a9b0ba;font-size:12.5px;padding:10px 0}
+
+/* 日期查询 */
+.day-query{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.day-query input[type=date]{width:auto;min-width:160px}
+.day-result{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.day-result{grid-template-columns:1fr}}
+.day-box{border:1px solid var(--line-soft);border-radius:3px;padding:11px 13px;background:#fdfcf8}
+.day-box .h{font-size:11.5px;color:var(--muted);letter-spacing:1px;margin-bottom:7px}
+.day-box .h b{color:var(--am);font-family:"Noto Serif SC",serif;letter-spacing:2px}
+.day-box .h.pm b{color:var(--pm)}
+.day-box .list{display:flex;flex-wrap:wrap;gap:6px}
+.day-box .list .person{padding:5px 9px;font-size:12.5px}
+.day-box .list .person .nm{font-size:12.5px}
+.day-box .list .person .ph{display:none}
+
+/* 每周助理之星 */
+.star-hint{font-size:12.5px;color:var(--muted);letter-spacing:.3px}
+.star-hint b{color:var(--red);font-weight:600;font-variant-numeric:tabular-nums}
+#starDate{width:auto;padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:3px;background:#fdfcf8;color:var(--ink);font-family:inherit;margin-left:6px}
+.star-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.star-chip{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);
+  border-radius:3px;background:#fdfcf8;cursor:pointer;transition:.15s;font-size:13px;user-select:none;
+}
+.star-chip:hover{border-color:rgba(166,124,46,.45);background:#fffdf6}
+.star-chip.on{border-color:rgba(157,43,36,.45);background:#fdf2f1;box-shadow:inset 0 0 0 1px rgba(157,43,36,.12)}
+.star-chip.on::after{content:"✓";color:var(--red);font-size:12px;font-weight:700}
+.star-chip .avatar{width:26px;height:26px;flex:0 0 26px}
+.star-chip .cnt{font-size:11px;color:#a67c2e;margin-left:auto;font-variant-numeric:tabular-nums}
+.sub-h{font-family:"Noto Serif SC",serif;font-size:13px;letter-spacing:1px;color:var(--blue);font-weight:700;margin-bottom:10px}
+.star-board .row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px dashed var(--line-soft);font-size:13px}
+.star-board .row:last-child{border-bottom:0}
+.star-board .rk{flex:0 0 20px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.star-board .avatar{width:24px;height:24px;flex:0 0 24px}
+.star-board .nm{flex:0 0 52px}
+.star-board .stars{flex:1;color:#c9a227;font-size:12px;letter-spacing:1px;overflow:hidden;white-space:nowrap}
+.star-board .num{flex:0 0 26px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+.star-rec{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line-soft);font-size:12.5px}
+.star-rec:last-child{border-bottom:0}
+.star-rec .wk{flex:0 0 92px;color:var(--blue);font-variant-numeric:tabular-nums}
+.star-rec .who{flex:1;line-height:1.6}
+.star-empty{color:#a9b0ba;font-size:12.5px;padding:12px 0}
+
+.footnote{font-size:12px;color:var(--muted);line-height:1.9;border-top:1px solid var(--line-soft);padding-top:14px}
+.footnote b{color:var(--ink);font-weight:500}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:36px;transform:translate(-50%,14px);
+  background:rgba(20,32,50,.94);color:#fff;padding:9px 18px;border-radius:3px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.24s;z-index:99;letter-spacing:.5px;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media print{
+  body{background:#fff}
+  .topbar{background:#fff !important;color:var(--ink);border-bottom:2px solid var(--ink)}
+  .seal{background:#fff;color:var(--red);border-color:var(--red)}
+  .brand p,.clock .d{color:var(--muted)}
+  .card{box-shadow:none;break-inside:avoid}
+  #toast,.btn,.del,.search{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="seal">组织部<br>值班</div>
+    <div>
+      <h1>学生助理值班工作台</h1>
+      <p>26271 学期 · 天津大学北洋园行政楼 B401 · 上午 08:30–12:00 / 下午 13:00–16:30</p>
+    </div>
+  </div>
+  <div class="clock">
+    <div class="d" id="todayDate">—</div>
+    <div class="t" id="todayTime">--:--:--</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ===== 当前值守 ===== -->
+<section class="card">
+  <div class="card-label">当前值守 <span class="tail" id="nowSlotLabel"></span></div>
+  <div class="now-status"><span class="dot" id="nowDot"></span><span id="nowStatus">正在读取…</span></div>
+  <div class="now-title" id="nowTitle">—</div>
+  <div class="now-people" id="nowPeople"></div>
+  <div class="bar-track"><div class="bar-fill" id="nowBar"></div></div>
+  <div class="now-foot">
+    <span id="nowRange">—</span>
+    <span id="nextInfo">—</span>
+  </div>
+  <div id="todaySwap"></div>
+</section>
+
+<!-- ===== 一周值班表 ===== -->
+<section class="card">
+  <div class="card-label">一周值班总览 <span class="tail">点击姓名可复制电话</span></div>
+  <div class="grid-wrap">
+    <table class="grid-table" id="dutyTable">
+      <thead>
+        <tr>
+          <th class="slot-col">时段</th>
+          <th data-w="0">周一</th><th data-w="1">周二</th><th data-w="2">周三</th><th data-w="3">周四</th><th data-w="4">周五</th>
+        </tr>
+      </thead>
+      <tbody id="dutyBody"></tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <i>地点</i> 1895 B401（天大北洋园行政楼 B401 办公室）　<i>节次标注</i> 姓名后的 1-2 / 3-4 / 7-8 为值班节，“单”为原表标注。<br>
+    <i>说明</i> 表格显示本周实际值守（含临时调班）；标红“调”为时间调整后到岗。
+  </div>
+</section>
+
+<div class="two-col">
+  <!-- ===== 通讯录 ===== -->
+  <section class="card" style="margin-bottom:20px">
+    <div class="card-label">人员通讯录 <span class="tail" id="dirCount">共 13 人</span></div>
+    <input class="search" id="dirSearch" type="search" placeholder="搜索姓名或号码…">
+    <div class="dir" id="dirList"></div>
+  </section>
+
+  <!-- ===== 调班记录 ===== -->
+  <section class="card" style="margin-bottom:20px">
+    <div class="card-label">临时调班 <span class="tail">只挪时间 · 不换人</span></div>
+    <div class="form-row">
+      <div><label>原值班日期</label><input type="date" id="swDate"></div>
+      <div><label>原值班时段</label>
+        <select id="swSlot"><option value="上午">上午 08:30–12:00</option><option value="下午">下午 13:00–16:30</option></select>
+      </div>
+    </div>
+    <div class="form-row full" style="margin-top:10px">
+      <div><label>选择人员（该时段当班者）</label><select id="swPerson"></select></div>
+    </div>
+    <div class="form-row" style="margin-top:10px">
+      <div><label>调整到日期</label><input type="date" id="swToDate"></div>
+      <div><label>调整到时段</label>
+        <select id="swToSlot"><option value="上午">上午 08:30–12:00</option><option value="下午">下午 13:00–16:30</option></select>
+      </div>
+    </div>
+    <div class="form-row full" style="margin-top:10px">
+      <div><label>备注（事由、值班节等，可留空）</label><textarea id="swNote" rows="1" placeholder="如：临时课程冲突，改到周五下午"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" id="addSwap">记录调班</button>
+      <button class="btn ghost small" id="exportSwap">导出记录</button>
+    </div>
+    <div class="legend" style="margin-top:10px">
+      把某人的一次值班，从<i>原时间</i>挪到<i>另一个时间</i>。只在所涉日期生效，固定排班和每周工作时间统计不变；调整后的人员在表中标红“调”。
+    </div>
+    <div class="swap-list">
+      <h4>已登记 <span id="swapCount" style="color:var(--muted);font-weight:400">0</span> 条</h4>
+      <div id="swapList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== 值班查询 ===== -->
+<section class="card">
+  <div class="card-label">值班查询 <span class="tail">自动叠加当日调班</span></div>
+  <div class="day-query">
+    <input type="date" id="qDate">
+    <button class="btn ghost small" id="qToday">回到今天</button>
+    <span id="qWeekday" style="font-size:12.5px;color:var(--muted)"></span>
+  </div>
+  <div class="day-result">
+    <div class="day-box"><div class="h"><b>上午</b> 08:30–12:00</div><div class="list" id="qAm"></div></div>
+    <div class="day-box"><div class="h pm"><b>下午</b> 13:00–16:30</div><div class="list" id="qPm"></div></div>
+  </div>
+</section>
+
+<!-- ===== 每周助理之星 ===== -->
+<section class="card" id="starCard">
+  <div class="card-label">每周助理之星 <span class="tail" id="starWeekLabel">本周</span></div>
+  <div class="star-hint">点选本周表现最好的 3 位助理（已选 <b id="starSelCount">0</b>/3）
+    <span style="margin-left:14px">评选周</span>
+    <input type="date" id="starDate" title="选择该周任意一天，可补录以前周次">
+  </div>
+  <div class="star-chips" id="starChips"></div>
+  <div class="form-actions">
+    <button class="btn" id="starConfirm">确认为本周之星</button>
+    <button class="btn ghost small" id="starClear">清空选择</button>
+    <span class="legend" id="starMsg"></span>
+  </div>
+
+  <div class="two-col" style="margin-top:20px">
+    <div>
+      <div class="sub-h">累计获得次数</div>
+      <div class="star-board" id="starBoard"></div>
+    </div>
+    <div>
+      <div class="sub-h">评选记录</div>
+      <div id="starHistory"></div>
+    </div>
+  </div>
+</section>
+
+<div class="footnote">
+  <b>请假与换班要求（原表注明）：</b>如值班表规定的时间段无法按时值班，请尽量提前 1–2 天在群里请假；如遇突发紧急情况需要请假，请尽量找人替代换班，保证岗位不空岗。若无法找到接替人员，请及时联系常婉露（13672029357）。
+  <br><b>关于这份工作台：</b>数据取自 <b>附件1：26271 学期组织部学生助理值班表</b>。调班记录只保存在当前浏览器，换电脑或清理浏览器数据后会丢失，重要调整请同时导出留档。
+</div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ========== 基础数据 ========== */
+const PHONE = {
+  "常婉露":"13672029357","刘培森":"13920681990","徐五浩":"15296705391","胡羽辰":"15136732616",
+  "苏茜茜":"13294562559","王芮莹":"13949025692","周宇凡":"13767207750","张欣怡":"17755089715",
+  "温小盼":"13399355171","李紫妍":"19145951551","杨荣馨":"17866564771","刘梓轩":"15515380523",
+  "金延琴":"13650231971"
+};
+
+/* 固定排班：tag 为原表节次标注 */
+const ROSTER = {
+  0:{ // 周一
+    am:[{n:"苏茜茜"},{n:"周宇凡"},{n:"金延琴"},{n:"杨荣馨",tag:"单"}],
+    pm:[{n:"张欣怡"},{n:"常婉露"}]
+  },
+  1:{ // 周二
+    am:[{n:"徐五浩"},{n:"周宇凡"},{n:"温小盼"}],
+    pm:[{n:"刘培森"},{n:"李紫妍"},{n:"王芮莹",tag:"7-8"}]
+  },
+  2:{ // 周三
+    am:[{n:"常婉露"},{n:"胡羽辰",tag:"3-4"}],
+    pm:[{n:"张欣怡"},{n:"胡羽辰"}]
+  },
+  3:{ // 周四
+    am:[{n:"徐五浩"},{n:"杨荣馨"},{n:"苏茜茜"}],
+    pm:[{n:"刘培森"},{n:"刘梓轩"}]
+  },
+  4:{ // 周五
+    am:[{n:"金延琴"},{n:"李紫妍"},{n:"胡羽辰",tag:"1-2"}],
+    pm:[{n:"王芮莹"},{n:"刘梓轩"},{n:"温小盼"}]
+  }
+};
+
+const WD = ["周一","周二","周三","周四","周五"];
+const AM = {start:"08:30", end:"12:00"};
+const PM = {start:"13:00", end:"16:30"};
+const STORE_KEY = "b401_duty_moves_v2";
+
+let swaps = loadSwaps();
+
+function loadSwaps(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)||"[]"); }catch(e){ return []; }
+}
+function saveSwaps(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(swaps)); }catch(e){}
+}
+
+/* ========== 工具函数 ========== */
+function pad(n){return n<10?"0"+n:""+n;}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseYmd(s){const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function weekdayIndex(date){
+  const g=date.getDay(); // 0 Sun
+  if(g===0||g===6) return -1;
+  return g-1; // 0 Mon ... 4 Fri
+}
+function cnDate(d){
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+}
+function toMin(str){const [h,m]=str.split(":").map(Number);return h*60+m;}
+function initials(name){return name.length<=2?name:name.slice(0,1)+name.slice(-1);}
+
+/* 性别设定：徐五浩、刘培森、刘梓轩、周宇凡为男生，其余为女生 */
+const MALE = {"徐五浩":1,"刘培森":1,"刘梓轩":1,"周宇凡":1};
+function isMale(name){ return !!MALE[name]; }
+function avatarSVG(name){
+  const male = isMale(name);
+  if(!male){
+    return `<svg viewBox="0 0 32 32" aria-hidden="true">` +
+      `<path d="M4.8 32c2-4.4 5.9-6.6 11.2-6.6s9.2 2.2 11.2 6.6z" fill="#7d5b6b"/>` +
+      `<path d="M8.2 13.4C8.2 9.4 11.4 6.6 16 6.6s7.8 2.8 7.8 6.8v10.4c0 2.9-1.5 4.6-3.9 4.6H12.1c-2.4 0-3.9-1.7-3.9-4.6z" fill="#543833"/>` +
+      `<circle cx="16" cy="16.4" r="6.4" fill="#f7d1b4"/>` +
+      `<path d="M9.5 14.4C9.9 10.2 12.6 7.6 16 7.6s6.1 2.6 6.5 6.8C21 11.3 19.1 9.7 16 9.7s-5 1.6-6.5 4.7z" fill="#3f2a27"/>` +
+      `<path d="M9.6 13.2c-.5 3-.4 6.1.2 8.9" stroke="#543833" stroke-width="1.4" fill="none"/>` +
+      `<path d="M22.4 13.2c.5 3 .4 6.1-.2 8.9" stroke="#543833" stroke-width="1.4" fill="none"/>` +
+      `<circle cx="13.7" cy="17" r=".8" fill="#3a2b28"/><circle cx="18.3" cy="17" r=".8" fill="#3a2b28"/>` +
+      `<path d="M14.7 19.8c.8.6 1.8.6 2.6 0" stroke="#c98f77" stroke-width=".9" fill="none"/>` +
+      `</svg>`;
+  }
+  return `<svg viewBox="0 0 32 32" aria-hidden="true">` +
+    `<path d="M3.4 32c2.2-5.6 6.8-8.3 12.6-8.3s10.4 2.7 12.6 8.3z" fill="#3d5a7a"/>` +
+    `<circle cx="16" cy="16.6" r="6.7" fill="#f2c8a9"/>` +
+    `<path d="M8.2 14.6c.1-4.6 3.5-7.2 7.8-7.2s7.7 2.6 7.8 7.2c0 1.3-.3 2.6-.8 3.6-.5-3.4-3.2-5.2-7-5.2s-6.5 1.8-7 5.2c-.5-1-.8-2.3-.8-3.6z" fill="#2f3540"/>` +
+    `<circle cx="13.5" cy="17.2" r=".85" fill="#2f3540"/><circle cx="18.5" cy="17.2" r=".85" fill="#2f3540"/>` +
+    `<path d="M14.5 20.1c.9.7 2.1.7 3 0" stroke="#c4896f" stroke-width=".9" fill="none"/>` +
+    `</svg>`;
+}
+
+/* 某人某日的有效名单：固定排班 + 临时调班（把某人一次值班从一个时间挪到另一个时间） */
+function effective(wdIdx, dateStr, slot){
+  const key = slot==="上午"?"am":"pm";
+  let list = ((ROSTER[wdIdx]||{})[key]||[]).map(x=>({...x}));
+  if(!dateStr) return list;
+  swaps.forEach(s=>{
+    // 调出：原日期原时段不再出现
+    if(s.fromDate===dateStr && s.fromSlot===slot) list = list.filter(p=>p.n!==s.person);
+    // 调入：目标日期目标时段出现，标“调”
+    if(s.toDate===dateStr && s.toSlot===slot && !list.some(p=>p.n===s.person)) list.push({n:s.person, sub:true});
+  });
+  return list;
+}
+function effectiveByName(wdIdx){
+  return {
+    上午: effective(wdIdx, "", "上午"),
+    下午: effective(wdIdx, "", "下午")
+  };
+}
+
+/* ========== 时钟 & 当前值守 ========== */
+function personChip(name, tag, big, sub){
+  const ph = PHONE[name]||"";
+  return `<div class="person ${big?'big':''}" data-copy="${ph}" data-name="${name}" title="${name} ${ph}">
+    <span class="avatar ${isMale(name)?'m':'f'}">${avatarSVG(name)}</span>
+    <span><span class="nm">${name}</span> ${tag?`<span class="tag">${tag}</span>`:""}${sub?`<span class="tag" style="color:var(--red);border-color:rgba(157,43,36,.3);background:rgba(157,43,36,.07)">调</span>`:""}<br><span class="ph">${ph}</span></span>
+  </div>`;
+}
+
+function renderNow(){
+  const now = new Date();
+  const wd = weekdayIndex(now);
+  const mins = now.getHours()*60+now.getMinutes();
+  const dateStr = ymd(now);
+  const slotLabel = document.getElementById("nowSlotLabel");
+  const dot = document.getElementById("nowDot");
+  const status = document.getElementById("nowStatus");
+  const title = document.getElementById("nowTitle");
+  const people = document.getElementById("nowPeople");
+  const bar = document.getElementById("nowBar");
+  const range = document.getElementById("nowRange");
+  const nextInfo = document.getElementById("nextInfo");
+
+  // 今日调班提示（调出 / 调入都提示）
+  const todaySwaps = swaps.filter(s=>s.fromDate===dateStr||s.toDate===dateStr);
+  document.getElementById("todaySwap").innerHTML = todaySwaps.length
+    ? `<div class="swap-alert"><b>今日有 ${todaySwaps.length} 条临时调班</b>：` +
+      todaySwaps.map(s=>{
+        const fmt = (d,slot)=> d.slice(5)+" "+slot;
+        return `${s.person} ${fmt(s.fromDate,s.fromSlot)} → ${fmt(s.toDate,s.toSlot)}`;
+      }).join("；") + `</div>`
+    : "";
+
+  bar.style.width = "0%";
+  if(wd===-1){
+    dot.className="dot off"; status.textContent="今日为休息日（周六/周日），不安排值班";
+    title.innerHTML = `周末不排班 <span>如需临时值守，请按调班记录单独安排</span>`;
+    people.innerHTML = "";
+    range.textContent = "常规值班：周一至周五";
+    nextInfo.textContent = nextLabel(now);
+    return;
+  }
+
+  const am = effective(wd,dateStr,"上午");
+  const pm = effective(wd,dateStr,"下午");
+  const amS=toMin(AM.start), amE=toMin(AM.end), pmS=toMin(PM.start), pmE=toMin(PM.end);
+
+  function show(slot, list, s, e, stateText, cls){
+    slotLabel.textContent = WD[wd] + " " + slot;
+    dot.className = "dot "+cls;
+    status.textContent = stateText;
+    title.innerHTML = (list.length? list.map(p=>p.n).join("、") : "暂无值班安排") +
+      `<span>${WD[wd]}${slot}｜${slot==="上午"?AM.start+"–"+AM.end:PM.start+"–"+PM.end}</span>`;
+    people.innerHTML = list.map(p=>personChip(p.n,p.tag,true,p.sub)).join("") ||
+      `<div class="empty">该时段无排班</div>`;
+    range.textContent = `${slot}时段 ${slot==="上午"?AM.start:PM.start}–${slot==="上午"?AM.end:PM.end}，共 ${list.length} 人`;
+    const total=e-s, done=Math.min(Math.max(mins-s,0),total);
+    bar.style.width = (total>0?(done/total*100):0).toFixed(1)+"%";
+    nextInfo.textContent = nextLabel(now);
+  }
+
+  if(mins < amS){
+    // 尚未上班，显示上午名单
+    slotLabel.textContent = WD[wd]+" 上午（未开始）";
+    dot.className="dot off";
+    status.textContent="今日值班尚未开始，距离上午班还有 "+fmtGap(amS-mins);
+    title.innerHTML = "08:30 开始值守" + `<span>${cnDate(now)}</span>`;
+    people.innerHTML = am.map(p=>personChip(p.n,p.tag,true,p.sub)).join("");
+    range.textContent = `上午 08:30–12:00 · ${am.length} 人`;
+    bar.style.width="0%";
+    nextInfo.textContent = nextLabel(now);
+    return;
+  }
+  if(mins <= amE){ show("上午",am,amS,amE,"上午班进行中","on"); return; }
+  if(mins < pmS){
+    slotLabel.textContent = WD[wd]+" 下午（班间休息）";
+    dot.className="dot off";
+    status.textContent="午间休息，距下午班开始还有 "+fmtGap(pmS-mins);
+    title.innerHTML = "13:00 交接下午班"+`<span>下午值班 ${pm.map(p=>p.n).join("、")||"暂无"}</span>`;
+    people.innerHTML = pm.map(p=>personChip(p.n,p.tag,true,p.sub)).join("")||`<div class="empty">下午无排班</div>`;
+    range.textContent="下午 13:00–16:30";
+    bar.style.width="0%";
+    nextInfo.textContent = nextLabel(now);
+    return;
+  }
+  if(mins <= pmE){ show("下午",pm,pmS,pmE,"下午班进行中","on"); return; }
+
+  // 今日结束
+  slotLabel.textContent = WD[wd]+"（今日已结束）";
+  dot.className="dot off";
+  status.textContent="今日值班已结束（16:30 收班）";
+  title.innerHTML = `今日收班 <span>今日上午 ${am.length} 人、下午 ${pm.length} 人已值班完毕</span>`;
+  people.innerHTML="";
+  range.textContent="下班时间 16:30，请留意门禁与资料归位";
+  nextInfo.textContent = nextLabel(now);
+}
+
+function fmtGap(m){
+  const h=Math.floor(m/60), mm=m%60;
+  return (h>0?h+" 小时 ":"")+mm+" 分钟";
+}
+function nextLabel(now){
+  const wd = weekdayIndex(now);
+  const mins = now.getHours()*60+now.getMinutes();
+  if(wd!==-1){
+    if(mins < toMin(AM.start)) return "下一班：今日上午 08:30";
+    if(mins <= toMin(AM.end)) return "下一班：今日下午 13:00";
+    if(mins < toMin(PM.start)) return "下一班：今日下午 13:00";
+    if(mins <= toMin(PM.end)) return "下一班：明日按表";
+  }
+  // 找下一个工作日的上午
+  for(let i=1;i<=7;i++){
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    const w=weekdayIndex(d);
+    if(w!==-1){
+      const tz = new Date(d); tz.setHours(0,0,0,0);
+      const off = Math.round((tz - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+      const names = effective(w,ymd(d),"上午").map(p=>p.n).join("、");
+      return `下一班：${off===1?"明日":WD[w]}上午 08:30（${names}）`;
+    }
+  }
+  return "";
+}
+
+/* ========== 一周总览（本周实际值守，含临时调班） ========== */
+function weekDates(base){
+  const m = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  m.setDate(m.getDate() - ((m.getDay()+6)%7)); // 本周一
+  const out=[];
+  for(let i=0;i<5;i++){ const d=new Date(m); d.setDate(m.getDate()+i); out.push(d); }
+  return out;
+}
+function renderTable(){
+  const now = new Date();
+  const todayWd = weekdayIndex(now);
+  const dates = weekDates(now);
+  const rows = [["上午","am","08:30–12:00"],["下午","pm","13:00–16:30"]];
+  let html="";
+  rows.forEach(([slot,key,time])=>{
+    html += `<tr><td class="slot ${key}">${slot}<em>${time}</em></td>`;
+    for(let w=0;w<5;w++){
+      const ds = ymd(dates[w]);
+      const list = effective(w, ds, slot);
+      html += `<td class="cell ${todayWd===w?"today":""}"><div class="people">` +
+        (list.length?list.map(p=>`<div class="row-person" data-copy="${PHONE[p.n]||''}" data-name="${p.n}">
+          <span class="avatar ${isMale(p.n)?'m':'f'}">${avatarSVG(p.n)}</span><span>${p.n}</span>${p.tag?`<span class="tag">${p.tag}</span>`:""}${p.sub?`<span class="tag sub">调</span>`:""}
+        </div>`).join(""):`<span class="empty">—</span>`) +
+      `</div></td>`;
+    }
+    html += `</tr>`;
+  });
+  document.getElementById("dutyBody").innerHTML = html;
+
+  // 表头补上本周日期
+  dates.forEach((d,i)=>{
+    const th = document.querySelector('#dutyTable th[data-w="'+i+'"]');
+    if(th) th.innerHTML = WD[i] + `<em class="th-sub">${d.getMonth()+1}/${d.getDate()}</em>`;
+  });
+}
+
+/* ========== 通讯录 ========== */
+function renderDir(filter=""){
+  const names = Object.keys(PHONE).sort((a,b)=>a.localeCompare(b,"zh"));
+  const list = names.filter(n=> n.includes(filter) || PHONE[n].includes(filter));
+  document.getElementById("dirCount").textContent = "共 " + names.length + " 人";
+  document.getElementById("dirList").innerHTML = list.length ? list.map(n=>
+    `<div class="dir-item" data-copy="${PHONE[n]}" data-name="${n}">
+      <span class="nm">${n}</span><span class="ph">${PHONE[n]}</span><span class="copy-ic">复制</span>
+    </div>`).join("") : `<div class="empty">没有匹配的人员</div>`;
+}
+
+/* ========== 临时调班（把某人的一次值班从原时间挪到新时间） ========== */
+function fillPersonOptions(){
+  const date = document.getElementById("swDate").value;
+  const slot = document.getElementById("swSlot").value;
+  const sel  = document.getElementById("swPerson");
+  const keep = sel.value;
+  let list = [];
+  const w = date ? weekdayIndex(parseYmd(date)) : -1;
+  if(w !== -1) list = effective(w, date, slot);
+  sel.innerHTML = list.length
+    ? list.map(p=>`<option value="${p.n}">${p.n}${p.tag?"（"+p.tag+"）":""}</option>`).join("")
+    : `<option value="">该日该时段无排班</option>`;
+  if(list.some(p=>p.n===keep)) sel.value = keep;
+}
+
+function renderSwaps(){
+  const box = document.getElementById("swapList");
+  document.getElementById("swapCount").textContent = swaps.length;
+  if(!swaps.length){ box.innerHTML = `<div class="empty">暂无临时调班。登记后会自动保存。</div>`; return; }
+  const sorted = [...swaps].sort((a,b)=> b.fromDate.localeCompare(a.fromDate) || b.createdAt-a.createdAt);
+  box.innerHTML = sorted.map(s=>{
+    const d = parseYmd(s.fromDate);
+    return `<div class="swap-item">
+      <div class="swap-date">${s.fromDate.slice(5)} ${WD[weekdayIndex(d)]||"周末"}<br><span style="font-size:10.5px;color:var(--muted)">${s.fromSlot}</span></div>
+      <div class="swap-body"><b>${s.person}</b><span class="arrow">→</span>${s.toDate.slice(5)} ${s.toSlot}
+        <span class="nt">${s.note?esc(s.note):"无备注"}</span></div>
+      <button class="del" data-del="${s.id}" title="删除">✕</button>
+    </div>`;
+  }).join("");
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+document.getElementById("addSwap").addEventListener("click",()=>{
+  const person  = document.getElementById("swPerson").value;
+  const fromDate= document.getElementById("swDate").value;
+  const fromSlot= document.getElementById("swSlot").value;
+  const toDate  = document.getElementById("swToDate").value;
+  const toSlot  = document.getElementById("swToSlot").value;
+  const note    = document.getElementById("swNote").value.trim();
+
+  if(!person){ toast("请先选择人员（该日该时段当班者）"); return; }
+  if(!fromDate || !toDate){ toast("原值班日期、调整到日期都要填"); return; }
+  if(fromDate === toDate && fromSlot === toSlot){ toast("调整前后是同一时间，无需登记"); return; }
+  const toW = weekdayIndex(parseYmd(toDate));
+  if(toW === -1){ toast("调整到的日期是周末，没有固定值班时段"); return; }
+
+  swaps.push({id:"s"+Date.now(), person, fromDate, fromSlot, toDate, toSlot, note, createdAt:Date.now()});
+  saveSwaps(); renderAll();
+  document.getElementById("swNote").value="";
+  toast("已登记：" + person + " " + fromDate.slice(5) + fromSlot + " → " + toDate.slice(5) + toSlot);
+});
+
+document.getElementById("exportSwap").addEventListener("click",()=>{
+  if(!swaps.length){ toast("暂无调班记录"); return; }
+  const lines = ["值班人,原日期,原时段,调整到日期,调整到时段,备注"].concat(
+    swaps.map(s=>`${s.person},${s.fromDate},${s.fromSlot},${s.toDate},${s.toSlot},"${(s.note||"").replace(/"/g,'""')}"`)
+  );
+  const blob = new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="B401临时调班_"+ymd(new Date())+".csv";
+  a.click();
+  toast("已导出 CSV");
+});
+
+/* ========== 日期查询 ========== */
+function renderDay(){
+  const v = document.getElementById("qDate").value;
+  if(!v){ document.getElementById("qWeekday").textContent="请选择日期"; return; }
+  const d = parseYmd(v);
+  const w = weekdayIndex(d);
+  document.getElementById("qWeekday").textContent = cnDate(d) + (w===-1?"（休息日）":"");
+  const am = w===-1?[]:effective(w,v,"上午");
+  const pm = w===-1?[]:effective(w,v,"下午");
+  document.getElementById("qAm").innerHTML = am.length? am.map(p=>personChip(p.n,p.tag,false,p.sub)).join("") : `<span class="empty">不排班</span>`;
+  document.getElementById("qPm").innerHTML = pm.length? pm.map(p=>personChip(p.n,p.tag,false,p.sub)).join("") : `<span class="empty">不排班</span>`;
+}
+
+/* ========== 每周助理之星 ========== */
+const STAR_KEY = "b401_stars_v1";
+let stars = loadStars();
+let starSel = [];
+
+function loadStars(){
+  try{ return JSON.parse(localStorage.getItem(STAR_KEY)||"[]"); }catch(e){ return []; }
+}
+function saveStars(){
+  try{ localStorage.setItem(STAR_KEY, JSON.stringify(stars)); }catch(e){}
+}
+function weekOf(date){
+  const m = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  m.setDate(m.getDate() - ((m.getDay()+6)%7));
+  const f = new Date(m); f.setDate(m.getDate()+4);
+  return {mon:m, fri:f, key:ymd(f)};
+}
+function starCount(name){
+  return stars.reduce((n,s)=> n + (s.names.includes(name)?1:0), 0);
+}
+function avatarMini(name){
+  return `<span class="avatar ${isMale(name)?'m':'f'}">${avatarSVG(name)}</span>`;
+}
+
+function renderStars(){
+  const sdVal = document.getElementById("starDate").value;
+  const base = sdVal ? parseYmd(sdVal) : new Date();
+  const w = weekOf(base);
+  const isCur = w.key === weekOf(new Date()).key;
+  document.getElementById("starWeekLabel").textContent =
+    (isCur ? "本周 " : "") + (w.mon.getMonth()+1) + "/" + w.mon.getDate() + "–" + (w.fri.getMonth()+1) + "/" + w.fri.getDate()
+    + " · 周五下午评选" + (isCur ? "" : "（补录）");
+  document.getElementById("starSelCount").textContent = starSel.length;
+
+  const names = Object.keys(PHONE).sort((a,b)=> starCount(b)-starCount(a) || a.localeCompare(b,"zh"));
+  document.getElementById("starChips").innerHTML = names.map(n=>{
+    const on = starSel.includes(n);
+    const c = starCount(n);
+    return `<div class="star-chip ${on?'on':''}" data-star="${n}" title="${n}">
+      ${avatarMini(n)}<span>${n}</span>${c?`<span class="cnt">★${c}</span>`:''}
+    </div>`;
+  }).join("");
+
+  const ranking = Object.keys(PHONE).map(n=>({n, c:starCount(n)}))
+    .sort((a,b)=> b.c-a.c || a.n.localeCompare(b.n,"zh"));
+  const top = ranking.filter(r=>r.c>0);
+  const rest = ranking.length - top.length;
+  document.getElementById("starBoard").innerHTML = top.length
+    ? top.map((r,i)=>
+        `<div class="row"><span class="rk">${i+1}</span>${avatarMini(r.n)}
+          <span class="nm">${r.n}</span>
+          <span class="stars">${"★".repeat(Math.min(r.c,12))}</span>
+          <span class="num">${r.c}</span></div>`).join("") +
+      (rest?`<div class="star-empty" style="padding-top:8px">其余 ${rest} 人尚未获评</div>`:"")
+    : `<div class="star-empty">暂无累计记录。</div>`;
+
+  const hist = [...stars].sort((a,b)=> b.week.localeCompare(a.week));
+  document.getElementById("starHistory").innerHTML = hist.length ? hist.map(s=>
+    `<div class="star-rec"><div class="wk">${s.week.slice(5)} 周五</div>
+      <div class="who">${s.names.join("、")}</div>
+      <button class="del" data-dstar="${s.week}" title="删除该周记录">✕</button></div>`).join("")
+    : `<div class="star-empty">还没有评选记录。每周五下午点选 3 位，确认后自动累计。</div>`;
+
+  const cur = stars.find(s=>s.week===w.key);
+  document.getElementById("starMsg").textContent = cur
+    ? (isCur ? "本周已确认：" : "该周已确认：") + cur.names.join("、") + "（再次确认可修改）"
+    : (isCur ? "本周尚未确认" : "该周尚未确认");
+}
+
+document.getElementById("starConfirm").addEventListener("click",()=>{
+  if(starSel.length !== 3){ toast("请选满 3 位助理再确认"); return; }
+  const sdVal = document.getElementById("starDate").value;
+  const key = weekOf(sdVal ? parseYmd(sdVal) : new Date()).key;
+  const exist = stars.find(s=>s.week===key);
+  if(exist){ exist.names = [...starSel]; exist.createdAt = Date.now(); }
+  else stars.push({week:key, names:[...starSel], createdAt:Date.now()});
+  saveStars();
+  renderStars();
+  toast("已确认 " + key.slice(5) + " 这周之星：" + starSel.join("、"));
+});
+document.getElementById("starClear").addEventListener("click",()=>{
+  starSel = []; renderStars(); toast("已清空选择");
+});
+document.getElementById("starDate").addEventListener("change",()=>{
+  const v = document.getElementById("starDate").value;
+  const key = v ? weekOf(parseYmd(v)).key : "";
+  const rec = stars.find(s=>s.week===key);
+  starSel = rec ? [...rec.names] : [];
+  renderStars();
+});
+
+/* ========== 事件绑定 ========== */
+document.addEventListener("click",e=>{
+  const p = e.target.closest("[data-copy]");
+  if(p){
+    const ph = p.getAttribute("data-copy");
+    const nm = p.getAttribute("data-name");
+    if(ph) copyText(ph);
+    toast(`${nm}　${ph}　已复制`);
+  }
+  const del = e.target.closest("[data-del]");
+  if(del){
+    swaps = swaps.filter(s=>s.id!==del.getAttribute("data-del"));
+    saveSwaps(); renderAll(); toast("已删除该条调班");
+  }
+
+  // 助理之星：点选 / 删除记录
+  const chip = e.target.closest("[data-star]");
+  if(chip){
+    const n = chip.getAttribute("data-star");
+    if(starSel.includes(n)) starSel = starSel.filter(x=>x!==n);
+    else if(starSel.length >= 3){ toast("每周只选 3 位，先取消一位再选"); return; }
+    else starSel.push(n);
+    renderStars();
+    return;
+  }
+  const dstar = e.target.closest("[data-dstar]");
+  if(dstar){
+    stars = stars.filter(s=>s.week!==dstar.getAttribute("data-dstar"));
+    saveStars(); renderStars(); toast("已删除该周评选记录");
+  }
+});
+function copyText(t){
+  if(navigator.clipboard){ navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t)); }
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+
+document.getElementById("dirSearch").addEventListener("input",e=>renderDir(e.target.value.trim()));
+document.getElementById("qDate").addEventListener("change",renderDay);
+document.getElementById("qToday").addEventListener("click",()=>{
+  document.getElementById("qDate").value=ymd(new Date()); renderDay();
+});
+document.getElementById("swDate").addEventListener("change",fillPersonOptions);
+document.getElementById("swSlot").addEventListener("change",fillPersonOptions);
+
+/* toast */
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),1900);
+}
+
+/* ========== 渲染入口 ========== */
+function renderAll(){
+  renderNow(); renderTable(); renderDir(document.getElementById("dirSearch").value.trim());
+  renderSwaps(); renderDay(); renderStars();
+}
+function tick(){
+  const now=new Date();
+  document.getElementById("todayDate").textContent=cnDate(now);
+  document.getElementById("todayTime").textContent =
+    pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
+}
+
+/* init */
+document.getElementById("swDate").value = ymd(new Date());
+document.getElementById("swToDate").value = ymd(new Date());
+document.getElementById("qDate").value = ymd(new Date());
+document.getElementById("starDate").value = ymd(new Date());
+fillPersonOptions();
+(function initStarSel(){
+  const rec = stars.find(s=>s.week===weekOf(new Date()).key);
+  if(rec) starSel = [...rec.names];
+})();
+tick(); setInterval(tick,1000);
+renderAll();
+setInterval(renderNow, 30000);
+</script>
+</body>
+</html>
