@@ -184,6 +184,70 @@ body{
 .dir-item .ph{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.3px;margin-left:auto}
 .copy-ic{color:#a9b0ba;font-size:11px;flex:0 0 auto}
 
+/* 人员编辑面板 */
+.member-row{
+  display:grid;grid-template-columns:1.1fr 1.4fr .7fr 1.2fr auto;gap:6px;align-items:center;
+  padding:6px 0;border-bottom:1px dashed var(--line-soft);
+}
+.member-row:last-child{border-bottom:none}
+.member-row input,.member-row select{
+  width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:3px;background:#fdfcf8;
+  font-family:inherit;font-size:12.5px;outline:none;color:var(--ink);
+}
+.member-row input:focus,.member-row select:focus{border-color:var(--blue-2);background:#fff}
+.member-row input:disabled{background:#f3f0e8;color:var(--muted)}
+.member-row .row-actions{display:flex;gap:4px}
+.member-row .row-actions .btn{padding:4px 9px;font-size:11.5px;letter-spacing:0}
+.member-row.new-row{background:#f6f9fd;border:1px dashed rgba(29,79,145,.3);border-radius:3px;padding:8px 6px;margin-top:8px}
+.member-head{
+  display:grid;grid-template-columns:1.1fr 1.4fr .7fr 1.2fr auto;gap:6px;
+  font-size:11px;color:var(--muted);letter-spacing:.5px;padding:0 0 4px;border-bottom:1px solid var(--line-soft);
+}
+@media (max-width:640px){
+  .member-row,.member-head{grid-template-columns:1fr 1fr;gap:6px}
+  .member-row .row-actions{grid-column:1/-1;justify-content:flex-end}
+}
+
+/* 排班编辑面板 */
+.roster-grid{display:grid;grid-template-columns:64px repeat(5,1fr);gap:6px;align-items:start}
+.roster-grid .rg-head{
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:13px;color:var(--blue);
+  text-align:center;padding:6px 0;background:#f3efe4;border:1px solid var(--line);border-radius:3px;
+}
+.roster-grid .rg-slot{
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:13px;text-align:center;
+  padding:8px 0;background:#faf7f0;border:1px solid var(--line);border-radius:3px;line-height:1.3;
+}
+.roster-grid .rg-slot em{display:block;font-style:normal;font-size:10px;color:var(--muted);font-family:"Noto Sans SC",sans-serif;font-weight:400}
+.roster-grid .rg-slot.am{color:var(--am)}
+.roster-grid .rg-slot.pm{color:var(--pm)}
+.roster-cell{
+  border:1px solid var(--line);border-radius:3px;background:#fdfcf8;padding:6px;min-height:70px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.roster-person{
+  display:flex;align-items:center;gap:4px;font-size:12px;padding:2px 3px;border-radius:2px;background:#fff;
+  border:1px solid var(--line-soft);
+}
+.roster-person .rp-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-person input.rp-tag{
+  width:42px;padding:1px 4px;font-size:10.5px;border:1px solid var(--line);border-radius:2px;
+  background:#fdfcf8;font-family:inherit;text-align:center;
+}
+.roster-person .rp-btn{
+  border:none;background:none;cursor:pointer;color:#b3b8c2;font-size:11px;padding:0 2px;line-height:1;
+}
+.roster-person .rp-btn:hover{color:var(--red)}
+.roster-cell .rp-add{
+  border:1px dashed var(--line);background:none;border-radius:2px;color:var(--muted);
+  font-size:11.5px;padding:3px;cursor:pointer;font-family:inherit;
+}
+.roster-cell .rp-add:hover{border-color:var(--blue-2);color:var(--blue-2);background:#f6f9fd}
+@media (max-width:820px){
+  .roster-grid{grid-template-columns:1fr;gap:8px}
+  .roster-grid .rg-head{display:none}
+}
+
 /* 调班 */
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-row.full{grid-template-columns:1fr}
@@ -314,7 +378,10 @@ textarea{resize:vertical;min-height:38px}
 
 <!-- ===== 一周值班表 ===== -->
 <section class="card">
-  <div class="card-label">一周值班总览 <span class="tail">点击姓名可复制电话</span></div>
+  <div class="card-label">一周值班总览
+    <span class="tail">点击姓名可复制电话</span>
+    <button class="btn ghost small" id="editRosterBtn" style="margin-left:8px">编辑排班</button>
+  </div>
   <div class="grid-wrap">
     <table class="grid-table" id="dutyTable">
       <thead>
@@ -330,14 +397,39 @@ textarea{resize:vertical;min-height:38px}
     <i>地点</i> 1895 B401（天大北洋园行政楼 B401 办公室）　<i>节次标注</i> 姓名后的 1-2 / 3-4 / 7-8 为值班节，“单”为原表标注。<br>
     <i>说明</i> 表格显示本周实际值守（含临时调班）；标红“调”为时间调整后到岗。
   </div>
+
+  <!-- 排班编辑面板 -->
+  <div id="rosterEditor" style="display:none;margin-top:16px;border-top:1px solid var(--line-soft);padding-top:14px">
+    <div class="sub-h" style="display:flex;align-items:center;gap:10px">
+      排班管理
+      <span class="legend" style="margin:0;font-weight:400">改完点“保存排班”写入云端</span>
+      <button class="btn small" id="saveRosterBtn" style="margin-left:auto">保存排班</button>
+      <button class="btn ghost small" id="closeRosterBtn">收起</button>
+    </div>
+    <div id="rosterGrid" style="margin-top:12px"></div>
+  </div>
 </section>
 
 <div class="two-col">
   <!-- ===== 通讯录 ===== -->
   <section class="card" style="margin-bottom:20px">
-    <div class="card-label">人员通讯录 <span class="tail" id="dirCount">共 13 人</span></div>
+    <div class="card-label">人员通讯录
+      <span class="tail" id="dirCount">共 13 人</span>
+      <button class="btn ghost small" id="editMembersBtn" style="margin-left:8px">编辑人员</button>
+    </div>
     <input class="search" id="dirSearch" type="search" placeholder="搜索姓名或号码…">
     <div class="dir" id="dirList"></div>
+
+    <!-- 人员编辑面板 -->
+    <div id="memberEditor" style="display:none;margin-top:16px;border-top:1px solid var(--line-soft);padding-top:14px">
+      <div class="sub-h" style="display:flex;align-items:center;gap:10px">
+        人员管理
+        <button class="btn small" id="addMemberBtn" style="margin-left:auto">＋ 新增人员</button>
+        <button class="btn ghost small" id="closeMemberBtn">收起</button>
+      </div>
+      <div class="legend" style="margin-bottom:10px">修改后点“保存”写入云端；姓名是唯一标识，改名会同步更新调班记录中的姓名。</div>
+      <div id="memberRows"></div>
+    </div>
   </section>
 
   <!-- ===== 调班记录 ===== -->
@@ -431,36 +523,143 @@ const SUPABASE_KEY = "sb_publishable_COXTtPsbVzjKgkByMoYOCw_kFNIYBqp";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ========== 基础数据 ========== */
-const PHONE = {
-  "常婉露":"13672029357","刘培森":"13920681990","徐五浩":"15296705391","胡羽辰":"15136732616",
-  "苏茜茜":"13294562559","王芮莹":"13949025692","周宇凡":"13767207750","张欣怡":"17755089715",
-  "温小盼":"13399355171","李紫妍":"19145951551","杨荣馨":"17866564771","刘梓轩":"15515380523",
-  "金延琴":"13650231971"
-};
+/* 人员数据从 Supabase 的 members 表加载，PHONE / MALE 由它派生 */
+let members = [];          // [{name, phone, gender, note}]
+let PHONE = {};            // 姓名 -> 电话
+let MALE = {};             // 男性姓名集合
 
-/* 固定排班：tag 为原表节次标注 */
-const ROSTER = {
-  0:{ // 周一
-    am:[{n:"苏茜茜"},{n:"周宇凡"},{n:"金延琴"},{n:"杨荣馨",tag:"单"}],
-    pm:[{n:"张欣怡"},{n:"常婉露"}]
-  },
-  1:{ // 周二
-    am:[{n:"徐五浩"},{n:"周宇凡"},{n:"温小盼"}],
-    pm:[{n:"刘培森"},{n:"李紫妍"},{n:"王芮莹",tag:"7-8"}]
-  },
-  2:{ // 周三
-    am:[{n:"常婉露"},{n:"胡羽辰",tag:"3-4"}],
-    pm:[{n:"张欣怡"},{n:"胡羽辰"}]
-  },
-  3:{ // 周四
-    am:[{n:"徐五浩"},{n:"杨荣馨"},{n:"苏茜茜"}],
-    pm:[{n:"刘培森"},{n:"刘梓轩"}]
-  },
-  4:{ // 周五
-    am:[{n:"金延琴"},{n:"李紫妍"},{n:"胡羽辰",tag:"1-2"}],
-    pm:[{n:"王芮莹"},{n:"刘梓轩"},{n:"温小盼"}]
-  }
-};
+/* 从 Supabase 读取人员 */
+async function loadMembers(){
+  try{
+    const { data, error } = await sb.from("members").select("*").order("created_at", {ascending:true});
+    if(error){ console.error("loadMembers:", error); toast("读取人员失败：" + error.message); return false; }
+    members = (data||[]).map(r=>({
+      name:r.name, phone:r.phone||"", gender:r.gender||"f", note:r.note||""
+    }));
+    rebuildMemberIndex();
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，读取人员失败"); return false; }
+}
+
+/* 根据 members 重建 PHONE / MALE 索引 */
+function rebuildMemberIndex(){
+  PHONE = {};
+  MALE = {};
+  members.forEach(m=>{
+    PHONE[m.name] = m.phone;
+    if(m.gender === "m") MALE[m.name] = 1;
+  });
+}
+
+/* 新增人员 */
+async function addMember(m){
+  try{
+    const { error } = await sb.from("members").insert({
+      name:m.name, phone:m.phone, gender:m.gender, note:m.note||"", created_at:Date.now()
+    });
+    if(error){ console.error("addMember:", error); toast("新增失败：" + error.message); return false; }
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，新增失败"); return false; }
+}
+
+/* 修改人员（姓名是主键，改名走 renameMember） */
+async function updateMember(name, patch){
+  try{
+    const { error } = await sb.from("members").update(patch).eq("name", name);
+    if(error){ console.error("updateMember:", error); toast("修改失败：" + error.message); return false; }
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，修改失败"); return false; }
+}
+
+/* 删除人员 */
+async function deleteMember(name){
+  try{
+    const { error } = await sb.from("members").delete().eq("name", name);
+    if(error){ console.error("deleteMember:", error); toast("删除失败：" + error.message); return false; }
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，删除失败"); return false; }
+}
+
+/* 改名：先插入新记录，再删掉旧记录，同时同步调班记录和排班表里的姓名 */
+async function renameMember(oldName, newName){
+  try{
+    const old = members.find(m=>m.name===oldName);
+    if(!old) return false;
+    // 1. 插入新姓名
+    const { error: e1 } = await sb.from("members").insert({
+      name:newName, phone:old.phone, gender:old.gender, note:old.note, created_at:Date.now()
+    });
+    if(e1){ console.error("rename insert:", e1); toast("改名失败：" + e1.message); return false; }
+    // 2. 同步调班记录
+    const { error: e2 } = await sb.from("swaps").update({person:newName}).eq("person", oldName);
+    if(e2) console.warn("rename swaps:", e2);
+    // 3. 同步排班表
+    await renameInRoster(oldName, newName);
+    // 4. 删除旧记录
+    const { error: e3 } = await sb.from("members").delete().eq("name", oldName);
+    if(e3){ console.error("rename delete:", e3); toast("改名失败：" + e3.message); return false; }
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，改名失败"); return false; }
+}
+
+/* ========== 固定排班（从 Supabase 的 roster 表加载） ========== */
+/* 结构：{0:{am:[{n,tag}], pm:[...]}, 1:{...}, ...}，与原硬编码格式一致 */
+let ROSTER = {};
+let rosterRows = [];   // 原始行，编辑时用
+
+/* 从 Supabase 读取排班 */
+async function loadRoster(){
+  try{
+    const { data, error } = await sb.from("roster")
+      .select("*").order("weekday",{ascending:true}).order("slot",{ascending:true}).order("sort_order",{ascending:true});
+    if(error){ console.error("loadRoster:", error); toast("读取排班失败：" + error.message); return false; }
+    rosterRows = (data||[]).map(r=>({
+      id:r.id, weekday:r.weekday, slot:r.slot, person:r.person, tag:r.tag||"", sortOrder:r.sort_order
+    }));
+    rebuildRoster();
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，读取排班失败"); return false; }
+}
+
+/* 根据 rosterRows 重建 ROSTER 对象 */
+function rebuildRoster(){
+  ROSTER = {};
+  for(let w=0; w<5; w++) ROSTER[w] = {am:[], pm:[]};
+  rosterRows.forEach(r=>{
+    if(!ROSTER[r.weekday]) return;
+    const item = {n:r.person};
+    if(r.tag) item.tag = r.tag;
+    ROSTER[r.weekday][r.slot].push(item);
+  });
+}
+
+/* 保存整个排班（先删后插，简单可靠） */
+async function saveRoster(newRows){
+  try{
+    // 1. 删除全部旧行
+    const { error: e1 } = await sb.from("roster").delete().neq("id", -1);
+    if(e1){ console.error("saveRoster delete:", e1); toast("保存失败：" + e1.message); return false; }
+    // 2. 插入新行
+    if(newRows.length){
+      const now = Date.now();
+      const payload = newRows.map((r,i)=>({
+        weekday:r.weekday, slot:r.slot, person:r.person, tag:r.tag||"",
+        sort_order:i, created_at:now
+      }));
+      const { error: e2 } = await sb.from("roster").insert(payload);
+      if(e2){ console.error("saveRoster insert:", e2); toast("保存失败：" + e2.message); return false; }
+    }
+    return true;
+  }catch(e){ console.error(e); toast("网络异常，保存失败"); return false; }
+}
+
+/* 改名时同步排班表 */
+async function renameInRoster(oldName, newName){
+  try{
+    const { error } = await sb.from("roster").update({person:newName}).eq("person", oldName);
+    if(error) console.warn("renameInRoster:", error);
+  }catch(e){ console.warn(e); }
+}
 
 const WD = ["周一","周二","周三","周四","周五"];
 const AM = {start:"08:30", end:"12:00"};
@@ -518,8 +717,7 @@ function cnDate(d){
 function toMin(str){const [h,m]=str.split(":").map(Number);return h*60+m;}
 function initials(name){return name.length<=2?name:name.slice(0,1)+name.slice(-1);}
 
-/* 性别设定：徐五浩、刘培森、刘梓轩、周宇凡为男生，其余为女生 */
-const MALE = {"徐五浩":1,"刘培森":1,"刘梓轩":1,"周宇凡":1};
+/* 性别由 members 表的 gender 字段决定，见 rebuildMemberIndex() */
 function isMale(name){ return !!MALE[name]; }
 function avatarSVG(name){
   const male = isMale(name);
@@ -724,6 +922,81 @@ function renderTable(){
   });
 }
 
+/* ========== 排班编辑面板 ========== */
+/* 编辑中的临时排班：{0:{am:[{n,tag}],pm:[...]}, ...} */
+let editRoster = null;
+
+function renderRosterEditor(){
+  const box = document.getElementById("rosterGrid");
+  if(!box) return;
+  if(!editRoster) editRoster = JSON.parse(JSON.stringify(ROSTER));
+
+  const head = `<div class="rg-head"></div>` +
+    WD.map(w=>`<div class="rg-head">${w}</div>`).join("");
+  let cells = "";
+  [["上午","am"],["下午","pm"]].forEach(([label,key])=>{
+    cells += `<div class="rg-slot ${key}">${label}<em>${key==="am"?"08:30–12:00":"13:00–16:30"}</em></div>`;
+    for(let w=0; w<5; w++){
+      const list = (editRoster[w] && editRoster[w][key]) || [];
+      cells += `<div class="roster-cell" data-cell="${w}-${key}">` +
+        list.map((p,i)=>`
+          <div class="roster-person" data-rp="${w}-${key}-${i}">
+            <span class="rp-name">${esc(p.n)}</span>
+            <input class="rp-tag" type="text" value="${esc(p.tag||"")}" placeholder="节次" title="节次标注，如 单、1-2">
+            <button class="rp-btn" data-rpup="${w}-${key}-${i}" title="上移">↑</button>
+            <button class="rp-btn" data-rpdown="${w}-${key}-${i}" title="下移">↓</button>
+            <button class="rp-btn" data-rpdel="${w}-${key}-${i}" title="移除">✕</button>
+          </div>`).join("") +
+        `<button class="rp-add" data-rpadd="${w}-${key}">＋ 添加</button>` +
+      `</div>`;
+    }
+  });
+  box.innerHTML = `<div class="roster-grid">${head}${cells}</div>`;
+}
+
+/* 添加人员：弹出选择框 */
+function addRosterPerson(w, key){
+  if(!editRoster[w]) editRoster[w] = {am:[], pm:[]};
+  const list = editRoster[w][key];
+  const names = members.map(m=>m.name);
+  if(!names.length){ toast("人员库为空，请先在通讯录里添加人员"); return; }
+  const input = prompt(
+    `为 ${WD[w]} ${key==="am"?"上午":"下午"} 添加人员，输入姓名：\n可选：${names.join("、")}`,
+    ""
+  );
+  if(input === null) return;
+  const name = input.trim();
+  if(!name){ toast("姓名不能为空"); return; }
+  if(!PHONE[name]){ toast(`人员库里没有「${name}」，请先在通讯录添加`); return; }
+  if(list.some(p=>p.n===name)){ toast(`「${name}」已在该时段`); return; }
+  list.push({n:name, tag:""});
+  renderRosterEditor();
+}
+
+/* 保存排班到数据库 */
+async function saveRosterFromEditor(){
+  if(!editRoster) return;
+  // 收集所有行
+  const rows = [];
+  for(let w=0; w<5; w++){
+    for(const key of ["am","pm"]){
+      const list = (editRoster[w] && editRoster[w][key]) || [];
+      list.forEach((p,i)=>{
+        rows.push({weekday:w, slot:key, person:p.n, tag:p.tag||"", sortOrder:i});
+      });
+    }
+  }
+  const btn = document.getElementById("saveRosterBtn");
+  if(btn) btn.disabled = true;
+  const ok = await saveRoster(rows);
+  if(btn) btn.disabled = false;
+  if(!ok) return;
+  await loadRoster();
+  editRoster = null;
+  renderAll();
+  toast("排班已保存");
+}
+
 /* ========== 通讯录 ========== */
 function renderDir(filter=""){
   const names = Object.keys(PHONE).sort((a,b)=>a.localeCompare(b,"zh"));
@@ -733,6 +1006,130 @@ function renderDir(filter=""){
     `<div class="dir-item" data-copy="${PHONE[n]}" data-name="${n}">
       <span class="nm">${n}</span><span class="ph">${PHONE[n]}</span><span class="copy-ic">复制</span>
     </div>`).join("") : `<div class="empty">没有匹配的人员</div>`;
+}
+
+/* ========== 人员管理（编辑面板） ========== */
+function renderMemberEditor(){
+  const box = document.getElementById("memberRows");
+  if(!box) return;
+  if(!members.length){
+    box.innerHTML = `<div class="empty">暂无人员，点右上角“新增人员”添加。</div>`;
+    return;
+  }
+  const head = `<div class="member-head"><span>姓名</span><span>电话</span><span>性别</span><span>备注</span><span></span></div>`;
+  const rows = members.map(m=>`
+    <div class="member-row" data-mrow="${esc(m.name)}">
+      <input type="text" data-f="name" value="${esc(m.name)}" title="改名会同步更新调班记录">
+      <input type="tel" data-f="phone" value="${esc(m.phone)}" placeholder="手机号">
+      <select data-f="gender">
+        <option value="f"${m.gender==="f"?" selected":""}>女</option>
+        <option value="m"${m.gender==="m"?" selected":""}>男</option>
+      </select>
+      <input type="text" data-f="note" value="${esc(m.note)}" placeholder="可留空">
+      <div class="row-actions">
+        <button class="btn small" data-msave="${esc(m.name)}">保存</button>
+        <button class="btn ghost small" data-mdel="${esc(m.name)}">删除</button>
+      </div>
+    </div>`).join("");
+  box.innerHTML = head + rows;
+}
+
+/* 新增人员行（临时行，点“添加”才写入） */
+function showNewMemberRow(){
+  const box = document.getElementById("memberRows");
+  if(!box) return;
+  if(document.getElementById("newMemberRow")) {
+    document.getElementById("newMemberRow").querySelector("input").focus();
+    return;
+  }
+  const div = document.createElement("div");
+  div.className = "member-row new-row";
+  div.id = "newMemberRow";
+  div.innerHTML = `
+    <input type="text" data-f="name" placeholder="姓名（必填）">
+    <input type="tel" data-f="phone" placeholder="手机号">
+    <select data-f="gender"><option value="f">女</option><option value="m">男</option></select>
+    <input type="text" data-f="note" placeholder="备注">
+    <div class="row-actions">
+      <button class="btn small" id="newMemberOk">添加</button>
+      <button class="btn ghost small" id="newMemberCancel">取消</button>
+    </div>`;
+  box.appendChild(div);
+  div.querySelector("input").focus();
+}
+
+/* 保存某一行 */
+async function saveMemberRow(oldName){
+  const row = document.querySelector(`[data-mrow="${CSS.escape(oldName)}"]`);
+  if(!row) return;
+  const name  = row.querySelector('[data-f="name"]').value.trim();
+  const phone = row.querySelector('[data-f="phone"]').value.trim();
+  const gender= row.querySelector('[data-f="gender"]').value;
+  const note  = row.querySelector('[data-f="note"]').value.trim();
+
+  if(!name){ toast("姓名不能为空"); return; }
+  if(phone && !/^\d{5,15}$/.test(phone)){ toast("电话格式不对，应为 5–15 位数字"); return; }
+
+  const btn = row.querySelector("[data-msave]");
+  if(btn) btn.disabled = true;
+
+  let ok;
+  if(name !== oldName){
+    // 改名
+    if(members.some(m=>m.name===name)){ toast("已存在同名人员"); if(btn) btn.disabled=false; return; }
+    ok = await renameMember(oldName, name);
+    if(ok && (phone !== (members.find(m=>m.name===oldName)||{}).phone || gender !== (members.find(m=>m.name===oldName)||{}).gender || note !== (members.find(m=>m.name===oldName)||{}).note)){
+      ok = await updateMember(name, {phone, gender, note});
+    }
+  }else{
+    ok = await updateMember(oldName, {phone, gender, note});
+  }
+
+  if(btn) btn.disabled = false;
+  if(!ok) return;
+  await loadMembers();
+  renderAll();
+  toast("已保存：" + name);
+}
+
+/* 删除人员 */
+async function removeMember(name){
+  const inRoster = Object.values(ROSTER).some(d =>
+    [...(d.am||[]), ...(d.pm||[])].some(p=>p.n===name)
+  );
+  const msg = inRoster
+    ? `「${name}」仍在排班表中，删除后请到“编辑排班”里把该姓名移除。确定删除吗？`
+    : `确定删除「${name}」吗？`;
+  if(!confirm(msg)) return;
+  const ok = await deleteMember(name);
+  if(!ok) return;
+  await loadMembers();
+  renderAll();
+  toast("已删除：" + name);
+}
+
+/* 新增人员提交 */
+async function submitNewMember(){
+  const row = document.getElementById("newMemberRow");
+  if(!row) return;
+  const name  = row.querySelector('[data-f="name"]').value.trim();
+  const phone = row.querySelector('[data-f="phone"]').value.trim();
+  const gender= row.querySelector('[data-f="gender"]').value;
+  const note  = row.querySelector('[data-f="note"]').value.trim();
+
+  if(!name){ toast("请填写姓名"); return; }
+  if(members.some(m=>m.name===name)){ toast("已存在同名人员"); return; }
+  if(phone && !/^\d{5,15}$/.test(phone)){ toast("电话格式不对，应为 5–15 位数字"); return; }
+
+  const btn = document.getElementById("newMemberOk");
+  if(btn) btn.disabled = true;
+  const ok = await addMember({name, phone, gender, note});
+  if(btn) btn.disabled = false;
+  if(!ok) return;
+  row.remove();
+  await loadMembers();
+  renderAll();
+  toast("已新增：" + name);
 }
 
 /* ========== 临时调班（把某人的一次值班从原时间挪到新时间） ========== */
@@ -983,6 +1380,93 @@ document.getElementById("qToday").addEventListener("click",()=>{
 document.getElementById("swDate").addEventListener("change",fillPersonOptions);
 document.getElementById("swSlot").addEventListener("change",fillPersonOptions);
 
+/* ===== 人员编辑面板事件 ===== */
+document.getElementById("editMembersBtn").addEventListener("click",()=>{
+  const panel = document.getElementById("memberEditor");
+  const open = panel.style.display !== "none";
+  panel.style.display = open ? "none" : "block";
+  document.getElementById("editMembersBtn").textContent = open ? "编辑人员" : "收起编辑";
+  if(!open) renderMemberEditor();
+});
+document.getElementById("closeMemberBtn").addEventListener("click",()=>{
+  document.getElementById("memberEditor").style.display = "none";
+  document.getElementById("editMembersBtn").textContent = "编辑人员";
+});
+document.getElementById("addMemberBtn").addEventListener("click",showNewMemberRow);
+
+/* 编辑面板内的按钮点击（事件委托） */
+document.getElementById("memberRows").addEventListener("click", async e=>{
+  const save = e.target.closest("[data-msave]");
+  if(save){ await saveMemberRow(save.getAttribute("data-msave")); return; }
+  const del = e.target.closest("[data-mdel]");
+  if(del){ await removeMember(del.getAttribute("data-mdel")); return; }
+  if(e.target.id === "newMemberOk"){ await submitNewMember(); return; }
+  if(e.target.id === "newMemberCancel"){ document.getElementById("newMemberRow")?.remove(); return; }
+});
+/* 新增行里回车直接提交 */
+document.getElementById("memberRows").addEventListener("keydown", e=>{
+  if(e.key === "Enter" && e.target.closest("#newMemberRow")){ e.preventDefault(); submitNewMember(); }
+});
+
+/* ===== 排班编辑面板事件 ===== */
+document.getElementById("editRosterBtn").addEventListener("click",()=>{
+  const panel = document.getElementById("rosterEditor");
+  const open = panel.style.display !== "none";
+  panel.style.display = open ? "none" : "block";
+  document.getElementById("editRosterBtn").textContent = open ? "编辑排班" : "收起编辑";
+  if(!open){ editRoster = null; renderRosterEditor(); }
+});
+document.getElementById("closeRosterBtn").addEventListener("click",()=>{
+  document.getElementById("rosterEditor").style.display = "none";
+  document.getElementById("editRosterBtn").textContent = "编辑排班";
+  editRoster = null;
+});
+document.getElementById("saveRosterBtn").addEventListener("click", saveRosterFromEditor);
+
+/* 排班面板内的点击（事件委托） */
+document.getElementById("rosterGrid").addEventListener("click", e=>{
+  const add = e.target.closest("[data-rpadd]");
+  if(add){
+    const [w,key] = add.getAttribute("data-rpadd").split("-");
+    addRosterPerson(Number(w), key);
+    return;
+  }
+  const del = e.target.closest("[data-rpdel]");
+  if(del){
+    const [w,key,i] = del.getAttribute("data-rpdel").split("-");
+    editRoster[Number(w)][key].splice(Number(i),1);
+    renderRosterEditor();
+    return;
+  }
+  const up = e.target.closest("[data-rpup]");
+  if(up){
+    const [w,key,i] = up.getAttribute("data-rpup").split("-");
+    const list = editRoster[Number(w)][key];
+    const idx = Number(i);
+    if(idx > 0){ [list[idx-1], list[idx]] = [list[idx], list[idx-1]]; renderRosterEditor(); }
+    return;
+  }
+  const down = e.target.closest("[data-rpdown]");
+  if(down){
+    const [w,key,i] = down.getAttribute("data-rpdown").split("-");
+    const list = editRoster[Number(w)][key];
+    const idx = Number(i);
+    if(idx < list.length-1){ [list[idx+1], list[idx]] = [list[idx], list[idx+1]]; renderRosterEditor(); }
+    return;
+  }
+});
+
+/* 节次输入框改动时同步到 editRoster */
+document.getElementById("rosterGrid").addEventListener("input", e=>{
+  const tagInput = e.target.closest(".rp-tag");
+  if(!tagInput || !editRoster) return;
+  const rp = tagInput.closest("[data-rp]");
+  if(!rp) return;
+  const [w,key,i] = rp.getAttribute("data-rp").split("-");
+  const list = editRoster[Number(w)] && editRoster[Number(w)][key];
+  if(list && list[Number(i)]) list[Number(i)].tag = tagInput.value.trim();
+});
+
 /* toast */
 let toastTimer=null;
 function toast(msg){
@@ -996,6 +1480,10 @@ function toast(msg){
 function renderAll(){
   renderNow(); renderTable(); renderDir(document.getElementById("dirSearch").value.trim());
   renderSwaps(); renderDay(); renderStars();
+  renderMemberEditor();
+  // 排班面板打开时才重绘，避免覆盖正在编辑的内容
+  const rp = document.getElementById("rosterEditor");
+  if(rp && rp.style.display !== "none" && !editRoster) renderRosterEditor();
 }
 function tick(){
   const now=new Date();
@@ -1015,7 +1503,8 @@ setInterval(renderNow, 30000);
 
 /* 先拉取云端数据，再渲染；之后每 30 秒自动同步一次 */
 (async ()=>{
-  await Promise.all([loadSwaps(), loadStars()]);
+  await loadMembers();
+  await Promise.all([loadRoster(), loadSwaps(), loadStars()]);
   (function initStarSel(){
     const rec = stars.find(s=>s.week===weekOf(new Date()).key);
     if(rec) starSel = [...rec.names];
@@ -1023,9 +1512,14 @@ setInterval(renderNow, 30000);
   renderAll();
 })();
 
-/* 自动同步：别人改了数据，30 秒内本页也会更新 */
+/* 自动同步：别人改了数据，30 秒内本页也会更新（编辑面板打开时不覆盖） */
 setInterval(async ()=>{
+  const memberOpen = document.getElementById("memberEditor").style.display !== "none";
+  const rosterOpen = document.getElementById("rosterEditor").style.display !== "none";
+  await loadMembers();
+  await loadRoster();
   await Promise.all([loadSwaps(), loadStars()]);
+  if(!memberOpen && !rosterOpen) renderAll();
 }, 30000);
 </script>
 </body>
